@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Builder — Create, Customize &amp; Export Free</title>
+  <meta name="description" content="Create, customize and export your resume for free. Entirely client-side, private, and offline-ready." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="templates.css" />
+</head>
+<body>
+  <!-- Application Header (hidden in print) -->
+  <header class="app-header no-print">
+    <div class="header-brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+      </div>
+      <div>
+        <h1 class="app-title">Resume Builder</h1>
+        <p class="app-subtitle">Create, customize and export your resume for free.</p>
+      </div>
+    </div>
+
+    <nav class="header-actions" aria-label="Resume actions">
+      <button type="button" id="btn-sample" class="btn btn-ghost" title="Fill with sample resume data">
+        Load Sample
+      </button>
+      <button type="button" id="btn-load-json" class="btn btn-secondary" title="Load resume from a JSON file">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Load JSON
+      </button>
+      <input type="file" id="file-load-json" accept=".json,application/json" hidden />
+      <button type="button" id="btn-save-json" class="btn btn-secondary" title="Save resume data as a JSON file">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save JSON
+      </button>
+      <button type="button" id="btn-reset" class="btn btn-danger-ghost" title="Clear all resume fields">
+        Reset
+      </button>
+      <button type="button" id="btn-export-pdf" class="btn btn-primary" title="Export resume as A4 PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Export PDF
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Panel: Resume Form & Controls -->
+    <section class="editor-panel no-print" aria-label="Resume Editor">
+      <!-- Template Selection Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Template</h2>
+          <span class="card-hint">Updates preview instantly</span>
+        </div>
+        <div class="template-grid" role="radiogroup" aria-label="Select resume template">
+          <label class="template-option">
+            <input type="radio" name="template" value="modern" checked />
+            <div class="template-card">
+              <div class="template-swatch swatch-modern" aria-hidden="true">
+                <div class="swatch-bar"></div>
+                <div class="swatch-lines"><span></span><span></span></div>
+              </div>
+              <span class="template-name">Modern Professional</span>
+              <span class="template-desc">Clean &amp; corporate</span>
+            </div>
+          </label>
+          <label class="template-option">
+            <input type="radio" name="template" value="ats" />
+            <div class="template-card">
+              <div class="template-swatch swatch-ats" aria-hidden="true">
+                <div class="swatch-bar"></div>
+                <div class="swatch-lines"><span></span><span></span></div>
+              </div>
+              <span class="template-name">Minimal ATS</span>
+              <span class="template-desc">B&amp;W parser-friendly</span>
+            </div>
+          </label>
+          <label class="template-option">
+            <input type="radio" name="template" value="creative" />
+            <div class="template-card">
+              <div class="template-swatch swatch-creative" aria-hidden="true">
+                <div class="swatch-bar"></div>
+                <div class="swatch-lines"><span></span><span></span></div>
+              </div>
+              <span class="template-name">Stylish Creative</span>
+              <span class="template-desc">Bold accent banner</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Section Ordering (Drag and Drop) -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Section Order</h2>
+          <span class="card-hint">Drag &amp; drop to rearrange</span>
+        </div>
+        <ul id="section-order-list" class="order-list" aria-label="Reorder resume sections"></ul>
+      </div>
+
+      <!-- Personal Information -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Personal Information</h2>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="personal-fullName">Full Name</label>
+            <input type="text" id="personal-fullName" data-personal="fullName" placeholder="e.g. Alex Morgan" autocomplete="name" />
+          </div>
+          <div class="form-field">
+            <label for="personal-title">Professional Title</label>
+            <input type="text" id="personal-title" data-personal="title" placeholder="e.g. Senior Software Engineer" />
+          </div>
+          <div class="form-field">
+            <label for="personal-email">Email</label>
+            <input type="email" id="personal-email" data-personal="email" placeholder="alex.morgan@example.com" autocomplete="email" />
+          </div>
+          <div class="form-field">
+            <label for="personal-phone">Phone Number</label>
+            <input type="tel" id="personal-phone" data-personal="phone" placeholder="+1 (555) 234-5678" autocomplete="tel" />
+          </div>
+          <div class="form-field">
+            <label for="personal-location">Location</label>
+            <input type="text" id="personal-location" data-personal="location" placeholder="San Francisco, CA" />
+          </div>
+          <div class="form-field">
+            <label for="personal-linkedin">LinkedIn URL</label>
+            <input type="url" id="personal-linkedin" data-personal="linkedin" placeholder="https://linkedin.com/in/alexmorgan" />
+          </div>
+          <div class="form-field">
+            <label for="personal-github">GitHub URL</label>
+            <input type="url" id="personal-github" data-personal="github" placeholder="https://github.com/alexmorgan" />
+          </div>
+          <div class="form-field">
+            <label for="personal-portfolio">Portfolio URL</label>
+            <input type="url" id="personal-portfolio" data-personal="portfolio" placeholder="https://alexmorgan.dev" />
+          </div>
+          <div class="form-field form-field-full">
+            <label for="personal-summary">Professional Summary</label>
+            <textarea id="personal-summary" data-personal="summary" rows="3" placeholder="Concise overview of your experience, core strengths, and career focus..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Education</h2>
+          <button type="button" class="btn btn-sm btn-secondary" data-add-section="education">+ Add Education</button>
+        </div>
+        <div id="list-education" class="entries-list"></div>
+      </div>
+
+      <!-- Experience -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Experience</h2>
+          <button type="button" class="btn btn-sm btn-secondary" data-add-section="experience">+ Add Experience</button>
+        </div>
+        <div id="list-experience" class="entries-list"></div>
+      </div>
+
+      <!-- Projects -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Projects</h2>
+          <button type="button" class="btn btn-sm btn-secondary" data-add-section="projects">+ Add Project</button>
+        </div>
+        <div id="list-projects" class="entries-list"></div>
+      </div>
+
+      <!-- Skills -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Skills</h2>
+          <span class="card-hint">Type and press Enter or click Add</span>
+        </div>
+        <div class="skills-editor">
+          <div class="skill-group" data-skill-category="technical">
+            <label for="skill-input-technical">Technical Skills</label>
+            <div class="skill-input-row">
+              <input type="text" id="skill-input-technical" placeholder="e.g. System Design, REST APIs, CI/CD" />
+              <button type="button" class="btn btn-sm btn-secondary" data-add-skill="technical">Add</button>
+            </div>
+            <div class="skill-tags" id="skill-tags-technical"></div>
+          </div>
+
+          <div class="skill-group" data-skill-category="languages">
+            <label for="skill-input-languages">Programming Languages</label>
+            <div class="skill-input-row">
+              <input type="text" id="skill-input-languages" placeholder="e.g. TypeScript, Python, Go, SQL" />
+              <button type="button" class="btn btn-sm btn-secondary" data-add-skill="languages">Add</button>
+            </div>
+            <div class="skill-tags" id="skill-tags-languages"></div>
+          </div>
+
+          <div class="skill-group" data-skill-category="tools">
+            <label for="skill-input-tools">Tools &amp; Technologies</label>
+            <div class="skill-input-row">
+              <input type="text" id="skill-input-tools" placeholder="e.g. React, Docker, PostgreSQL, Git" />
+              <button type="button" class="btn btn-sm btn-secondary" data-add-skill="tools">Add</button>
+            </div>
+            <div class="skill-tags" id="skill-tags-tools"></div>
+          </div>
+
+          <div class="skill-group" data-skill-category="other">
+            <label for="skill-input-other">Other Relevant Skills</label>
+            <div class="skill-input-row">
+              <input type="text" id="skill-input-other" placeholder="e.g. Technical Writing, Agile, Mentoring" />
+              <button type="button" class="btn btn-sm btn-secondary" data-add-skill="other">Add</button>
+            </div>
+            <div class="skill-tags" id="skill-tags-other"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Achievements</h2>
+          <button type="button" class="btn btn-sm btn-secondary" data-add-section="achievements">+ Add Achievement</button>
+        </div>
+        <div id="list-achievements" class="entries-list"></div>
+      </div>
+
+      <!-- Certifications -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Certifications</h2>
+          <button type="button" class="btn btn-sm btn-secondary" data-add-section="certifications">+ Add Certification</button>
+        </div>
+        <div id="list-certifications" class="entries-list"></div>
+      </div>
+
+      <!-- Positions of Responsibility -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Positions of Responsibility</h2>
+          <button type="button" class="btn btn-sm btn-secondary" data-add-section="positions">+ Add Position</button>
+        </div>
+        <div id="list-positions" class="entries-list"></div>
+      </div>
+
+      <footer class="editor-footer">
+        <p>100% client-side &amp; offline-ready. Your data stays in your browser.</p>
+      </footer>
+    </section>
+
+    <!-- Right Panel: Live A4 Resume Preview -->
+    <section class="preview-panel" aria-label="Live A4 Resume Preview">
+      <div class="preview-toolbar no-print">
+        <span class="preview-badge">Live A4 Preview (210 × 297 mm)</span>
+        <div class="zoom-controls" aria-label="Preview zoom">
+          <button type="button" id="btn-zoom-out" class="btn-icon" title="Zoom out" aria-label="Zoom out">−</button>
+          <span id="zoom-label" class="zoom-label">100%</span>
+          <button type="button" id="btn-zoom-in" class="btn-icon" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" id="btn-zoom-fit" class="btn btn-xs btn-ghost" title="Fit to panel">Fit</button>
+        </div>
+      </div>
+
+      <div class="preview-viewport" id="preview-viewport">
+        <div class="preview-scale-wrapper" id="preview-scale-wrapper">
+          <article id="resume-preview" class="resume-sheet template-modern" aria-live="polite">
+            <!-- Rendered dynamically by app.js -->
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

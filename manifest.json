@@ -1,0 +1,9 @@
+{
+  "name": "Resume Builder",
+  "short_name": "Resume Builder",
+  "description": "Create, customize and export your resume for free.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1d4ed8"
+}
